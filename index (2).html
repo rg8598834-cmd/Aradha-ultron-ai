@@ -1,0 +1,114 @@
+<!doctype html><html lang="bn"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>ARADHA AI</title><script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<style>
+:root{--c:#23e5ff;--b:#1677ff}*{box-sizing:border-box;margin:0}
+body{background:radial-gradient(circle at 50% 200px,#052238,#000 480px) no-repeat #000;color:#dff8ff;font:16px/1.6 system-ui,sans-serif;padding:14px}
+main{max-width:680px;margin:auto}header,.row{display:flex;flex-wrap:wrap;gap:8px;justify-content:space-between;align-items:center}.row{justify-content:center;margin-top:10px}
+h1{letter-spacing:.3em;color:var(--c);font-size:1.3rem}small{color:#7fb4c8}
+.core{position:relative;width:min(270px,76vw);aspect-ratio:1;margin:20px auto}
+.core i{position:absolute;border-radius:50%;border:2px dashed var(--c);inset:0;animation:r 24s linear infinite;opacity:.55}
+.core i:nth-child(2){inset:9%;border-style:solid;border-color:var(--c) transparent;animation-duration:7s;animation-direction:reverse;opacity:1}
+.core i:nth-child(3){inset:18%;border:7px dotted var(--b);animation-duration:14s}
+.core i:nth-child(4){inset:27%;border-style:solid;border-color:transparent #cfefff;animation-duration:4s}
+.core b{position:absolute;inset:36%;border-radius:50%;background:radial-gradient(#fff,var(--c) 30%,#04304f 70%);box-shadow:0 0 50px var(--c);animation:p 3s ease-in-out infinite}
+@keyframes r{to{transform:rotate(1turn)}}@keyframes p{50%{transform:scale(1.15)}}
+[data-s=listen] i{animation-duration:3s!important}[data-s=listen] b{animation-duration:.8s}
+[data-s=think] i{animation-duration:1.2s!important}
+[data-s=speak] b{animation-duration:.45s;box-shadow:0 0 80px #fff}
+#wave{display:flex;gap:5px;height:34px;justify-content:center;align-items:center}#wave u{width:4px;height:4px;background:var(--c)}
+[data-s=listen]~#wave u,[data-s=speak]~#wave u{animation:w .7s ease-in-out infinite}#wave u:nth-child(2n){animation-delay:.25s}#wave u:nth-child(3n){animation-delay:.45s}
+@keyframes w{50%{height:32px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important}}
+section{border:1px solid #23e5ff40;background:#06182599;border-radius:14px;padding:12px;margin-top:14px}
+input,select,button{font:inherit;min-height:46px;border-radius:10px;border:1px solid #23e5ff80;background:#021019;color:inherit;padding:8px 12px}
+input{width:100%;margin-top:8px}button{cursor:pointer}:focus-visible{outline:3px solid #fff}
+#log{max-height:300px;overflow:auto}#log p,#mem p{white-space:pre-wrap;overflow-wrap:anywhere;padding:8px;margin-top:8px;border-radius:10px;background:#ffffff0d}#log p.me{background:#1677ff40}
+body.lite *{animation:none!important}label{display:flex;align-items:center;gap:4px}.core.gl i,.core.gl b{display:none}</style></head><body><main>
+<header><div><h1>ARADHA AI</h1><small id="net"></small></div><small id="clock"></small></header>
+<div class="core" id="core" data-s="idle"><i></i><i></i><i></i><i></i><b></b></div>
+<div id="wave"><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u><u></u></div>
+<p id="state" role="status" style="text-align:center"></p>
+<div class="row"><select id="lang" aria-label="ভাষা"><option value="bn-BD">বাংলা</option><option value="en-US">English</option><option value="hi-IN">हिन्दी</option></select><button id="mic">🎤 বলুন</button><button id="stop">থামান</button><label><input type="checkbox" id="loop" style="width:auto;min-height:0"> টানা কথা</label><select id="voice" aria-label="ভয়েস"></select><label>🔊 <input type="range" id="vol" min="0" max="1" step=".1" value="1" style="width:90px;min-height:0"></label><label>⏩ <input type="range" id="spd" min=".7" max="1.4" step=".1" value="1" style="width:90px;min-height:0"></label><label><input type="checkbox" id="lite" style="width:auto;min-height:0"> হালকা অ্যানিমেশন</label></div>
+
+<section><div id="log" aria-live="polite"></div><input id="text" placeholder="এখানে লিখুন"><div class="row"><button id="send">পাঠান</button><button id="diag">🔧 পরীক্ষা</button><button id="clear">ইতিহাস মুছুন</button></div><pre id="dg" style="white-space:pre-wrap;font-size:13px;color:#9fe;margin-top:8px"></pre></section>
+<section><b>স্মৃতি</b><input id="note" maxlength="500" placeholder="যা মনে রাখতে হবে"><input id="find" placeholder="স্মৃতি খুঁজুন"><div class="row"><button id="save">সেভ করুন</button></div><div id="mem"></div></section>
+</main>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2.45.4/dist/umd/supabase.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const SR=window.SpeechRecognition||window.webkitSpeechRecognition,tts=window.speechSynthesis;
+const sb=window.supabase?window.supabase.createClient('https://gmccliwktwqdscjfzqhx.supabase.co','sb_publishable_ecr9ts6gWlZociPixCLQvg_i4SbZTZC'):null;
+let user=null,rec=null,run=0,busy=false,mems=[];
+function state(s,m){$('core').dataset.s=s;$('state').textContent=m||{idle:'প্রস্তুত',listen:'শুনছি…',think:'ভাবছি…',speak:'বলছি…'}[s]}
+function add(t,me){const p=document.createElement('p');p.textContent=t;if(me)p.className='me';$('log').append(p);$('log').scrollTop=1e7}
+function halt(){run++;if(rec){rec.onresult=rec.onerror=rec.onend=null;rec.abort();rec=null}tts?.cancel();state('idle')}
+function info(){const c=navigator.connection;$('net').textContent=[navigator.onLine?'● অনলাইন':'○ অফলাইন',c?.effectiveType,navigator.deviceMemory&&'RAM ~'+navigator.deviceMemory+'GB',navigator.hardwareConcurrency&&navigator.hardwareConcurrency+' cores'].filter(Boolean).join(' · ')}
+setInterval(()=>{$('clock').textContent=new Date().toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'medium'});info()},1000);
+function say(a,id){if(!tts)return;const t=a.replace(/```[\s\S]*?```/g,' ').replace(/[*#_`>]/g,'');
+const l=/[\u0980-\u09FF]/.test(t)?'bn-BD':/[\u0904-\u0939]/.test(t)?'hi-IN':'en-US';
+const all=tts.getVoices(),sel=$('voice').value,v=all.find(x=>x.voiceURI===sel&&x.lang.slice(0,2)===l.slice(0,2))||all.find(x=>x.lang.replace('_','-').startsWith(l.slice(0,2)));
+const parts=t.match(/[^.!?।\n]{1,180}[.!?।\n]?/g)||[];
+parts.forEach((x,i)=>{const u=new SpeechSynthesisUtterance(x);u.lang=l;if(v)u.voice=v;u.volume=+$('vol').value;u.rate=+$('spd').value;u.onstart=()=>{if(id===run)state('speak')};u.onerror=()=>{if(id===run)state('idle')};
+if(i===parts.length-1)u.onend=()=>{if(id!==run)return;state('idle');if($('loop').checked)listen()};tts.speak(u)})}
+function listen(){halt();if(!user)return state('idle','সংযোগ হচ্ছে, একটু পরে আবার চেষ্টা করুন');if(!SR)return state('idle','Android-এর Chrome-এ খুলুন, অথবা লিখুন');
+const r=rec=new SR();r.lang=$('lang').value;r.interimResults=true;let got=false,err=false;
+r.onstart=()=>state('listen');
+r.onresult=e=>{let t='',f=false;for(const x of e.results){t+=x[0].transcript;if(x.isFinal)f=true}t=t.trim();if(f&&t&&!got){got=true;ask(t,true)}else if(t)state('listen','শুনছি: '+t)};
+r.onerror=e=>{err=true;state('idle',e.error==='not-allowed'?'ব্রাউজারের Permissions থেকে মাইক Allow করুন':e.error==='no-speech'?'কিছু শুনিনি, আবার চাপুন':e.error==='network'?'ভয়েস চেনার সার্ভিসে পৌঁছানো যাচ্ছে না — Google Chrome-এ খুলুন ও ইন্টারনেট দেখুন':e.error==='service-not-allowed'||e.error==='language-not-supported'?'এই ব্রাউজার/ভাষায় ভয়েস চেনা চলে না — Chrome ব্যবহার করুন':'ভয়েস সমস্যা: '+e.error)};
+r.onend=()=>{if(!got&&!err)state('idle')};
+try{r.start()}catch{state('idle','আবার চাপুন')}}
+async function remember(c){if(!user)return state('idle','সংযোগ হচ্ছে, একটু পরে আবার চেষ্টা করুন');
+if(/password|পাসওয়ার্ড|\botp\b|\bpin\b|পিন নম্বর/i.test(c))return state('idle','পাসওয়ার্ড, PIN বা OTP সেভ করা হয় না');
+if(!confirm('এটি মনে রাখব? ব্যক্তিগত বা সংবেদনশীল হলে ভেবে নিন:\n\n'+c))return;
+const r=await sb.from('memories').insert({content:c.slice(0,500)});if(r.error)return state('idle',r.error.message);$('note').value='';state('idle','মনে রাখলাম ✓');showMem()}
+function drawMem(){$('mem').textContent='';const f=$('find').value.toLowerCase();mems.filter(m=>m.content.toLowerCase().includes(f)).forEach(m=>{const p=document.createElement('p');p.textContent=m.content+' ';
+const btn=(n,fn)=>{const b=document.createElement('button');b.textContent=n;b.onclick=async()=>{const r=await fn();if(r?.error)state('idle',r.error.message);else if(r)showMem()};p.append(b)};
+btn('বদলান',()=>{const c=prompt('নতুন লেখা',m.content)?.trim();return c?sb.from('memories').update({content:c.slice(0,500)}).eq('id',m.id):null});
+btn('মুছুন',()=>confirm('মুছব?')?sb.from('memories').delete().eq('id',m.id):null);$('mem').append(p)})}
+async function showMem(){const r=await sb.from('memories').select('id,content').order('id');if(r.error)return state('idle',r.error.message);mems=r.data;drawMem()}
+async function load(){$('log').textContent='';mems=[];drawMem();if(!user)return state('idle','সংযোগ হচ্ছে…');
+const h=await sb.from('messages').select('role,content').order('id',{ascending:false}).limit(20);if(h.error)return state('idle','ডাটাবেস: '+h.error.message);
+h.data.reverse().forEach(m=>add(m.content,m.role==='user'));state('idle');showMem()}
+async function ask(q,speak){if(!user)return state('idle','সংযোগ হচ্ছে, একটু পরে আবার চেষ্টা করুন');
+const m=q.match(/^(?:মনে রাখো|মনে রাখুন|remember that|remember|याद रखो)[\s,:]+(.+)/i);if(m)return remember(m[1]);
+if(busy)return state('think','আগের উত্তর আসছে…');busy=true;const id=++run;add(q,true);state('think');
+const {data,error}=await sb.functions.invoke('aradha-chat',{body:{message:q}});busy=false;
+if(error){let c=error.message;if(error.name==='FunctionsFetchError')c='Failed to fetch — ফাংশনে পৌঁছানো যায়নি (ইন্টারনেট, ফাংশন ডিপ্লয়, বা সেশন সমস্যা)';else if(error.context?.status===401)c='সেশন অবৈধ (401) — পেজ রিফ্রেশ করুন';else try{c=(await error.context.json()).error}catch{}return state('idle','AI উত্তর দিতে পারেনি: '+c)}
+add(data.reply);if(id!==run)return;state('idle');if(speak)say(data.reply,id)}
+$('mic').onclick=listen;$('stop').onclick=()=>{$('loop').checked=false;halt()};
+const send=()=>{const q=$('text').value.trim();if(q){halt();$('text').value='';ask(q,false)}};
+$('send').onclick=send;$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};
+$('save').onclick=()=>{const c=$('note').value.trim();if(c)remember(c)};$('find').oninput=drawMem;
+$('clear').onclick=async()=>{if(!user||!confirm('সব চ্যাট মুছব?'))return;const r=await sb.from('messages').delete().eq('user_id',user.id);r.error?state('idle',r.error.message):load()};
+$('lang').onchange=halt;document.onvisibilitychange=()=>{if(document.hidden)halt()};
+function voices(){const s=$('voice'),c=s.value;s.textContent='';const o=document.createElement('option');o.value='';o.textContent='অটো ভয়েস';s.append(o);tts?.getVoices().forEach(v=>{const x=document.createElement('option');x.value=v.voiceURI;x.textContent=v.name+' ('+v.lang+')';s.append(x)});s.value=c}voices();if(tts)tts.onvoiceschanged=voices;$('lite').onchange=()=>document.body.classList.toggle('lite',$('lite').checked);info();state('idle','সংযোগ হচ্ছে…');
+(async()=>{if(!sb)return state('idle','ইন্টারনেট দেখে পেজ রিলোড করুন');let{data:{session}}=await sb.auth.getSession();if(!session){const r=await sb.auth.signInAnonymously();if(r.error)return state('idle','সংযোগ ব্যর্থ: '+r.error.message);session=r.data.session}user=session.user;load()})();
+
+(function(){try{const el=$('core');if(!window.THREE)return;const T=THREE,r=new T.WebGLRenderer({alpha:true,antialias:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(el.clientWidth,el.clientWidth,false);r.domElement.style.cssText='position:absolute;inset:0;width:100%;height:100%';el.append(r.domElement);el.classList.add('gl');
+const sc=new T.Scene(),cam=new T.PerspectiveCamera(45,1,.1,50);cam.position.z=4.2;
+const N=220,P=[];for(let i=0;i<N;i++){const y=1-2*(i+.5)/N,q=Math.sqrt(1-y*y),a=i*2.399963;P.push(new T.Vector3(Math.cos(a)*q,y,Math.sin(a)*q))}
+const g=new T.Group();sc.add(g);const pm=new T.PointsMaterial({color:0x23e5ff,size:.05,transparent:true,opacity:.95});
+g.add(new T.Points(new T.BufferGeometry().setFromPoints(P),pm));
+const L=[];for(let i=0;i<N;i++)for(let j=i+1;j<N;j++)if(P[i].distanceTo(P[j])<.34)L.push(P[i],P[j]);
+const lm=new T.LineBasicMaterial({color:0x1677ff,transparent:true,opacity:.5});g.add(new T.LineSegments(new T.BufferGeometry().setFromPoints(L),lm));
+const cm=new T.Mesh(new T.SphereGeometry(.28,24,24),new T.MeshBasicMaterial({color:0xffffff}));sc.add(cm);
+const rings=[0,1,2].map(i=>{const m=new T.Mesh(new T.TorusGeometry(1.35+i*.12,.008,8,96),new T.MeshBasicMaterial({color:0x8a5bff,transparent:true,opacity:.6}));m.rotation.x=1.2+i*.5;sc.add(m);return m});
+const col=h=>new T.Color(h),C={idle:{s:.12,a:.02,f:.8,r:.1,ra:.01,c:col(0x23e5ff),l:col(0x1677ff)},listen:{s:.3,a:.03,f:5,r:.5,ra:.12,c:col(0x2bffb0),l:col(0x1dd3ff)},think:{s:1.3,a:.015,f:3,r:1.6,ra:.03,c:col(0xa07bff),l:col(0x8a5bff)},speak:{s:.4,a:.06,f:7,r:.4,ra:.08,c:col(0xffffff),l:col(0x4fc3ff)}};
+let t=0,last=performance.now();
+function f(n){requestAnimationFrame(f);const d=Math.min((n-last)/1000,.05);last=n;if(document.hidden)return;
+const s=el.dataset.s,k=C[s]||C.idle,m=document.body.classList.contains('lite')?.25:1;t+=d*m;
+g.rotation.y+=d*k.s*m;g.rotation.x=Math.sin(t*.3)*.2;const w=Math.sin(t*k.f);g.scale.setScalar(1+k.a*w);cm.scale.setScalar(1+k.a*3*w);
+pm.color.lerp(k.c,.08);lm.color.lerp(k.l,.08);lm.opacity=.3+.25*Math.abs(Math.sin(t*k.f*(s==='think'?3:1)));
+rings.forEach((x,i)=>{x.rotation.z+=d*k.r*(i+1)*.5*m;x.scale.setScalar(1+k.ra*Math.sin(t*k.f+i))});r.render(sc,cam)}
+requestAnimationFrame(f);new ResizeObserver(()=>r.setSize(el.clientWidth,el.clientWidth,false)).observe(el)}catch(e){console.warn('3D core off',e)}})();
+
+$('diag').onclick=async()=>{const o=[],ok=(b,t)=>o.push((b?'✅ ':'❌ ')+t),d=$('dg');d.textContent='পরীক্ষা চলছে…';
+ok(!!SR,'ভয়েস শোনা (ব্রাউজার সাপোর্ট): '+(SR?'আছে':'নেই — Android-এ Google Chrome ব্যবহার করুন'));
+ok(!!tts,'ভয়েস বলা: '+(tts?tts.getVoices().length+'টি ভয়েস পাওয়া গেছে':'নেই'));
+ok(isSecureContext,'HTTPS নিরাপদ সংযোগ');
+try{const m=await navigator.mediaDevices.getUserMedia({audio:true});m.getTracks().forEach(t=>t.stop());ok(1,'মাইক অনুমতি ঠিক আছে')}catch(e){ok(0,'মাইক সমস্যা: '+e.name+' — ব্রাউজারের সাইট সেটিংসে মাইক Allow করুন')}
+ok(!!user,'Supabase সেশন: '+(user?'ঠিক আছে':'নেই — Anonymous sign-ins চালু করুন'));
+if(user){const {data,error}=await sb.functions.invoke('aradha-chat',{body:{message:'পরীক্ষা: এক শব্দে উত্তর দাও'}});
+if(error){let c=error.message;if(error.name==='FunctionsFetchError')c='ফাংশনে পৌঁছানো যায়নি';else try{c=(await error.context.json()).error}catch{}ok(0,'AI ফাংশন: '+c)}else ok(1,'AI ফাংশন উত্তর দিয়েছে: '+data.reply.slice(0,40))}
+d.textContent=o.join('\n')};
+</script></body></html>
