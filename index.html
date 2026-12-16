@@ -50,6 +50,29 @@ html.light input,html.light select,html.light button{background:#f7faff}html.lig
 html.light #log p{background:#e8f0ff}html.light #log p.me{background:#cfe0ff}
 html.light .stage{background:#04102a;border-radius:16px;padding:14px;--ink:#dbeeff;--cyan:#35e6ff;--line:#14386b;color:#dbeeff;color-scheme:dark}
 html.light .stage input,html.light .stage select,html.light .stage button{background:#030a1a}
+
+/* ===== ARADHA voice panel ===== */
+#ar{position:relative;margin-top:14px;padding:12px;border:1px solid #1677ff55;border-radius:14px;background:#04102acc;box-shadow:inset 0 0 24px #1677ff22;text-align:center}
+.arhead{display:flex;align-items:center;gap:14px;justify-content:center;text-align:left}
+.avatar{position:relative;width:84px;height:84px;flex:none}
+.avatar svg{width:100%;height:100%;display:block;border-radius:50%}
+.avatar::after{content:"";position:absolute;inset:-5px;border-radius:50%;border:2px solid var(--cyan);opacity:.35;pointer-events:none}
+#ar[data-s=speak] .avatar::after{animation:arp 1s ease-out infinite}
+#ar[data-s=listen] .avatar::after{border-color:#2bffb0;animation:arp 1.6s ease-out infinite}
+#ar[data-s=think] .avatar::after{border-style:dashed;animation:spin 3s linear infinite}
+#ar[data-s=err] .avatar::after{border-color:#ff4d6d;opacity:.8}
+@keyframes arp{from{transform:scale(.95);opacity:.8}to{transform:scale(1.28);opacity:0}}
+#mouth{transform-box:fill-box;transform-origin:center}
+#ar[data-s=speak] #mouth{animation:mth .26s ease-in-out infinite alternate}
+@keyframes mth{to{transform:scale(.85,3.4)}}
+.arname{font:600 18px "Chakra Petch",sans-serif;letter-spacing:.14em}
+#arCap{display:block;color:var(--cyan);min-height:24px;overflow-wrap:anywhere}
+#arS{display:block;color:var(--dim);min-height:20px;font-size:13px;overflow-wrap:anywhere}
+#arw{width:100%;height:64px;display:block;margin-top:8px}
+#arEnable{background:var(--blue);font-weight:700;width:100%}
+#ar button[aria-pressed=false]{opacity:.7}
+#ar select{min-width:0;flex:1 1 150px}
+@media(max-width:480px){#ar .row button{flex:1 1 44%}}
 </style></head><body><canvas id="sky"></canvas><main>
 <header><button id="menu" aria-label="মেনু" aria-expanded="false">☰</button><div><h1>ARADHA ULTRON AI <span class="vip">VIP</span></h1><small id="net"></small></div><small id="clock"></small><button id="theme" aria-label="থিম বদলান">☀️/🌙</button></header>
 <section class="stage">
@@ -58,8 +81,17 @@ html.light .stage input,html.light .stage select,html.light .stage button{backgr
 <p id="state" role="status"></p>
 <div class="row"><button id="mic">🎤 বলুন</button><button id="stop">থামান</button><button id="cam">✋ হাতের ইশারা চালু</button></div>
 <video id="vid" muted playsinline hidden style="width:140px;transform:scaleX(-1);border-radius:10px;margin-top:8px"></video><p><small id="gs">হাত খোলা: শুনবে · মুঠো: থামবে · বুড়ো আঙুল ও তর্জনী: Core ছোট-বড়</small></p>
-<div class="row"><select id="lang" aria-label="ভাষা"><option value="bn-BD">বাংলা</option><option value="en-US">English</option><option value="hi-IN">हिन्दी</option></select><select id="voice" aria-label="ভয়েস"></select><label><input type="checkbox" id="loop"> টানা কথা</label></div>
+<div class="row"><select id="lang" aria-label="ভাষা"><option value="bn-BD">বাংলা</option><option value="en-US">English</option><option value="hi-IN">हिन्दी</option></select><select id="voice" aria-label="ব্রাউজার ভয়েস (ব্যাকআপ)"></select><label><input type="checkbox" id="loop"> টানা কথা</label></div>
 <div class="row"><label>🔊 <input type="range" id="vol" min="0" max="1" step=".1" value="1"></label><label>গতি <input type="range" id="spd" min=".7" max="1.4" step=".1" value="1"></label><label><input type="checkbox" id="lite"> হালকা অ্যানিমেশন</label></div>
+<div id="ar" data-s="idle">
+<div class="arhead"><div class="avatar"><svg viewBox="0 0 160 160" aria-hidden="true"><defs><radialGradient id="avg" cx="50%" cy="40%" r="60%"><stop offset="0" stop-color="#0d3373"/><stop offset="1" stop-color="#04102a"/></radialGradient><linearGradient id="avh" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#1677ff"/><stop offset="1" stop-color="#35e6ff"/></linearGradient></defs><circle cx="80" cy="80" r="76" fill="url(#avg)" stroke="#35e6ff" stroke-opacity=".5"/><path d="M38 96c-6-44 18-66 42-66s48 22 42 66c-2 20-8 34-14 44H52c-6-10-12-24-14-44z" fill="url(#avh)" opacity=".85"/><path d="M30 152c6-24 26-32 50-32s44 8 50 32z" fill="#0b2a5c" stroke="#35e6ff" stroke-opacity=".4"/><rect x="70" y="104" width="20" height="22" rx="8" fill="#e8c9b8"/><ellipse cx="80" cy="82" rx="26" ry="32" fill="#f0d3c2"/><path d="M52 78c2-26 18-36 30-36 16 0 26 12 26 36-8-14-20-22-34-22-8 0-16 8-22 22z" fill="url(#avh)"/><ellipse cx="70" cy="86" rx="3" ry="3.6" fill="#0a2a66"/><ellipse cx="90" cy="86" rx="3" ry="3.6" fill="#0a2a66"/><circle cx="70" cy="85" r="1.1" fill="#35e6ff"/><circle cx="90" cy="85" r="1.1" fill="#35e6ff"/><ellipse id="mouth" cx="80" cy="100" rx="6" ry="1.6" fill="#c2556e"/><circle cx="53" cy="88" r="3" fill="#35e6ff"/></svg></div>
+<div><div class="arname">ARADHA</div><small id="arCap">প্রস্তুত</small></div></div>
+<canvas id="arw" aria-label="অডিও ওয়েভফর্ম" role="img"></canvas>
+<div class="row"><button id="arEnable">🔊 ভয়েস চালু করুন</button></div>
+<div class="row"><button id="arOn" class="tg" aria-pressed="true">🎙️ ভয়েস: ON</button><button id="arMute" aria-pressed="false">🔇 মিউট</button><button id="arReplay" disabled>🔁 আবার শুনুন</button><button id="arStop">⏹ বলা থামান</button></div>
+<div class="row"><select id="arv" aria-label="ARADHA কণ্ঠ"></select><button id="arTest">▶ কণ্ঠ টেস্ট</button></div>
+<small id="arS" role="status"></small>
+</div>
 </section>
 <div class="left" style="display:grid;gap:12px;align-content:start">
 <section id="dash"><h2>ড্যাশবোর্ড</h2><div class="cards"><button data-go="mic">🎤 কথা বলুন</button><button data-go="text">💬 চ্যাট</button><button data-go="note">🧠 স্মৃতি</button><button data-go="cam">✋ ইশারা</button></div><h2 style="margin-top:12px">সাম্প্রতিক কথোপকথন</h2><div id="recent">এখনো কিছু নেই</div><h2 style="margin-top:12px">নোটিফিকেশন</h2><div id="notes">নতুন কিছু নেই</div></section>
@@ -85,7 +117,7 @@ const sb=window.supabase?window.supabase.createClient('https://gmccliwktwqdscjfz
 let user=null,rec=null,run=0,busy=false,mems=[];
 function state(s,m){$('core').dataset.s=s;$('state').textContent=m||{idle:'প্রস্তুত',listen:'শুনছি…',think:'ভাবছি…',speak:'বলছি…',err:'ত্রুটি'}[s]}
 function add(t,me){const p=document.createElement('p');p.textContent=t;if(me)p.className='me';$('log').append(p);$('log').scrollTop=1e7}
-function halt(){run++;if(rec){rec.onresult=rec.onerror=rec.onend=null;rec.abort();rec=null}tts?.cancel();state('idle')}
+function halt(){run++;if(rec){rec.onresult=rec.onerror=rec.onend=null;rec.abort();rec=null}tts?.cancel();window.ARADHA&&window.ARADHA.stop();state('idle')}
 function info(){const c=navigator.connection;$('net').textContent=[navigator.onLine?'● অনলাইন':'○ অফলাইন',c?.effectiveType,navigator.deviceMemory&&'RAM ~'+navigator.deviceMemory+'GB',navigator.hardwareConcurrency&&navigator.hardwareConcurrency+' cores'].filter(Boolean).join(' · ')}
 setInterval(()=>{$('clock').textContent=new Date().toLocaleString('bn-BD',{dateStyle:'medium',timeStyle:'medium'});info()},1000);
 function say(a,id){if(!tts)return;const t=a.replace(/```[\s\S]*?```/g,' ').replace(/[*#_`>]/g,'');
@@ -118,7 +150,7 @@ const m=q.match(/^(?:মনে রাখো|মনে রাখুন|remember t
 if(busy)return state('think','আগের উত্তর আসছে…');busy=true;const id=++run;add(q,true);state('think');
 const {data,error}=await sb.functions.invoke('aradha-chat',{body:{message:q}});busy=false;
 if(error){let c=error.message;if(error.name==='FunctionsFetchError')c='Failed to fetch — ফাংশনে পৌঁছানো যায়নি (ইন্টারনেট, ফাংশন ডিপ্লয়, বা সেশন সমস্যা)';else if(error.context?.status===401)c='সেশন অবৈধ (401) — পেজ রিফ্রেশ করুন';else try{c=(await error.context.json()).error}catch{}$('loop').checked=false;return state('err','AI উত্তর দিতে পারেনি: '+c)}
-add(data.reply);if(id!==run)return;state('idle');if(speak)say(data.reply,id)}
+add(data.reply);if(id!==run)return;state('idle');if(window.ARADHA)window.ARADHA.speak(data.reply,id);else if(speak)say(data.reply,id)}
 $('mic').onclick=listen;$('stop').onclick=()=>{$('loop').checked=false;halt()};
 const send=()=>{const q=$('text').value.trim();if(q){halt();$('text').value='';ask(q,false)}};
 $('send').onclick=send;$('text').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)send()};
@@ -162,6 +194,132 @@ if(sb)sb.auth.onAuthStateChange((e,s)=>{user=s?.user||null;g('who').textContent=
 g('in').onclick=async()=>{if(!sb)return;halt();const r=await sb.auth.signInWithPassword({email:g('em').value.trim(),password:g('pw').value});g('pw').value='';if(r.error)return state('err','লগইন হয়নি: '+r.error.message);user=r.data.user;load()};
 g('out').onclick=async()=>{if(!sb)return;halt();await sb.auth.signOut();user=null;$('log').textContent='';mems=[];drawMem();state('idle','লগআউট হয়েছে')};
 new MutationObserver(()=>g('count').textContent=mems.length+'টি').observe(g('mem'),{childList:true});})();
+</script>
+<script>
+(function(){'use strict';
+const g=id=>document.getElementById(id),sleep=ms=>new Promise(r=>setTimeout(r,ms));
+const VOICES=[['Achernar','Achernar · নরম'],['Vindemiatrix','Vindemiatrix · মৃদু'],['Sulafat','Sulafat · উষ্ণ'],['Aoede','Aoede · হালকা'],['Leda','Leda · তরুণ'],['Zephyr','Zephyr · উজ্জ্বল'],['Kore','Kore · দৃঢ়'],['Callirrhoe','Callirrhoe · সহজ'],['Despina','Despina · মসৃণ'],['Erinome','Erinome · পরিষ্কার'],['Laomedeia','Laomedeia · প্রাণবন্ত'],['Autonoe','Autonoe · উজ্জ্বল']];
+const store={get(k,d){try{const v=localStorage.getItem('aradha_'+k);return v===null?d:v}catch{return d}},set(k,v){try{localStorage.setItem('aradha_'+k,v)}catch{}}};
+const A={on:store.get('on','1')==='1',muted:store.get('muted','0')==='1',unlocked:false,blocked:false,q:[],pumping:false,epoch:0,cache:new Map(),pend:new Map(),cur:null,cancel:null,lastText:'',lastId:undefined,lastKey:'',lastAt:0,el:new Audio()};
+A.el.preload='auto';A.el.setAttribute&&A.el.setAttribute('playsinline','');
+const MAX_SPOKEN=3000,CHUNK=380;
+
+/* ---------- text prep ---------- */
+function clean(t){return String(t||'').replace(/```[\s\S]*?```/g,' ').replace(/`[^`]*`/g,' ').replace(/!?\[([^\]]*)\]\([^)]*\)/g,'$1').replace(/https?:\/\/\S+/g,' ').replace(/[*#_>~|]/g,' ').replace(/[\u{1F000}-\u{1FFFF}\u{2600}-\u{27BF}\u{FE0F}\u{200D}]/gu,'').replace(/\s+/g,' ').trim()}
+function chunks(t,max=CHUNK){const out=[];let cur='';for(const s of (t.match(/[^.!?।\n]+[.!?।]?\s*/g)||[t])){
+ if(cur&&(cur+s).length>max){out.push(cur.trim());cur=''}
+ if(s.length>max){for(const p of s.match(new RegExp('[\\s\\S]{1,'+max+'}(?:\\s|$)','g'))||[s]){if(p.trim())out.push(p.trim())}}else cur+=s}
+ if(cur.trim())out.push(cur.trim());return out}
+
+/* ---------- audio helpers ---------- */
+function silentWav(){const n=240,b=new Uint8Array(44+n*2),v=new DataView(b.buffer),w=(o,s)=>{for(let i=0;i<s.length;i++)b[o+i]=s.charCodeAt(i)};
+ w(0,'RIFF');v.setUint32(4,36+n*2,true);w(8,'WAVEfmt ');v.setUint32(16,16,true);v.setUint16(20,1,true);v.setUint16(22,1,true);v.setUint32(24,24000,true);v.setUint32(28,48000,true);v.setUint16(32,2,true);v.setUint16(34,16,true);w(36,'data');v.setUint32(40,n*2,true);
+ return URL.createObjectURL(new Blob([b],{type:'audio/wav'}))}
+function envelope(bytes){const n=(bytes.length-44)>>1;if(n<=0)return new Float32Array(0);const s=new Int16Array(bytes.buffer,bytes.byteOffset+44,n),W=960,out=new Float32Array(Math.ceil(n/W));let mx=1e-6;
+ for(let i=0;i<out.length;i++){let a=0,c=0;for(let j=i*W;j<Math.min(n,(i+1)*W);j+=4){a+=s[j]*s[j];c++}out[i]=Math.sqrt(a/Math.max(c,1));if(out[i]>mx)mx=out[i]}
+ for(let i=0;i<out.length;i++)out[i]=Math.min(1,out[i]/mx*1.1);return out}
+
+/* ---------- UI ---------- */
+let sTimer=0;
+function note(m,keep){const e=g('arS');e.textContent=m||'';clearTimeout(sTimer);if(m&&!keep)sTimer=setTimeout(()=>{e.textContent=''},9000)}
+function ui(){g('arOn').textContent=A.on?'🎙️ ভয়েস: ON':'🔇 ভয়েস: OFF';g('arOn').setAttribute('aria-pressed',String(A.on));
+ g('arMute').textContent=A.muted?'🔈 আনমিউট':'🔇 মিউট';g('arMute').setAttribute('aria-pressed',String(A.muted));
+ g('arEnable').hidden=A.unlocked;g('arReplay').disabled=!A.lastText}
+function why(e){const s=e&&e.status;return s===429?'ARADHA-র কণ্ঠের কোটা/অনুরোধ সীমা শেষ — একটু পরে চেষ্টা করুন':s===401?'সেশন অবৈধ — পেজ রিফ্রেশ করুন':s===404?'aradha-tts ফাংশন ডিপ্লয় করা হয়নি':s&&s>=500||s===502?'ভয়েস সার্ভার সমস্যা (GEMINI_API_KEY/মডেল দেখুন)':!navigator.onLine?'ইন্টারনেট নেই':'ভয়েস তৈরি হয়নি'}
+
+/* ---------- synthesis (cached, de-duplicated, retried once) ---------- */
+function synth(text){
+ const voice=g('arv').value||'Achernar',key=voice+'|'+text,hit=A.cache.get(key);
+ if(hit){A.cache.delete(key);A.cache.set(key,hit);return Promise.resolve(hit)}
+ if(A.pend.has(key))return A.pend.get(key);
+ const p=(async()=>{
+  if(typeof sb==='undefined'||!sb||typeof user==='undefined'||!user)throw Object.assign(new Error('no session'),{status:401});
+  let last;
+  for(let k=0;k<2;k++){
+   try{
+    const r=await sb.functions.invoke('aradha-tts',{body:{text,voice}});
+    if(r.error){const x=r.error;x.status=x.context&&x.context.status;throw x}
+    if(!r.data||!r.data.audio)throw Object.assign(new Error(r.data&&r.data.error||'empty audio'),{status:502});
+    const bin=atob(r.data.audio),u=new Uint8Array(bin.length);for(let i=0;i<bin.length;i++)u[i]=bin.charCodeAt(i);
+    const e={url:URL.createObjectURL(new Blob([u],{type:'audio/wav'})),env:envelope(u)};
+    A.cache.set(key,e);
+    while(A.cache.size>40){const [k0,v0]=A.cache.entries().next().value;A.cache.delete(k0);if(A.cur!==v0)URL.revokeObjectURL(v0.url)}
+    return e;
+   }catch(err){last=err;if([400,401,403,404,429].includes(err.status))break;await sleep(700)}
+  }
+  throw last})();
+ A.pend.set(key,p);const done=()=>A.pend.delete(key);p.then(done,done);return p}
+
+/* ---------- playback ---------- */
+function playEntry(e){return new Promise((res,rej)=>{const el=A.el,rate=+g('spd').value||1;
+ const done=()=>{el.onended=null;el.onerror=null;A.cancel=null};
+ A.cancel=()=>{done();res('stopped')};
+ el.onended=()=>{done();res('ended')};el.onerror=()=>{done();rej(new Error('audio playback failed'))};
+ el.defaultPlaybackRate=rate;el.src=e.url;el.playbackRate=rate;el.preservesPitch=true;
+ el.volume=Math.min(1,Math.max(0,+g('vol').value));el.muted=A.muted;
+ const p=el.play();if(p&&p.catch)p.catch(err=>{done();rej(err)})})}
+function fail(err,job){
+ if(err&&err.name==='NotAllowedError'){A.blocked=true;A.unlocked=false;A.q.splice(1);ui();state('idle','ভয়েস চালু করতে "ভয়েস চালু করুন" বোতাম চাপুন');return 'blocked'}
+ if(window.speechSynthesis&&typeof say==='function'){note('ARADHA-র কণ্ঠ পাওয়া যায়নি ('+why(err)+') — ব্রাউজারের ভয়েসে বলছি');say(job.text,run);return 'fallback'}
+ state('idle');note(why(err));return 'error'}
+async function play(job){
+ const ep=job.epoch,list=job.chunks,get=i=>{if(i>=list.length)return null;const p=synth(list[i]);p.catch(()=>{});return p};
+ try{
+  let cur=get(0);state('think','ARADHA বলার প্রস্তুতি নিচ্ছে…');
+  for(let i=0;i<list.length;i++){
+   const next=get(i+1),e=await cur;if(ep!==A.epoch)return 'stopped';
+   A.cur=e;state('speak');const r=await playEntry(e);if(r==='stopped'||ep!==A.epoch)return 'stopped';cur=next}
+  return 'done'
+ }catch(err){return ep!==A.epoch?'stopped':fail(err,job)}}
+async function pump(){if(A.pumping)return;A.pumping=true;
+ try{while(A.q.length){const job=A.q[0];let r='stopped';if(job.epoch===A.epoch)r=await play(job);
+  const i=A.q.indexOf(job);if(i>=0)A.q.splice(i,1);
+  if(r==='done'&&!A.q.length&&job.epoch===A.epoch){A.cur=null;state('idle');if(g('loop').checked)listen()}}
+ }finally{A.pumping=false}}
+
+/* ---------- public actions ---------- */
+function speak(raw,id,force){
+ const t=clean(raw);if(!t)return;A.lastText=t;ui();
+ if(!A.on&&!force)return;
+ const now=Date.now();
+ if(!force&&((id!==undefined&&id===A.lastId)||(t===A.lastKey&&now-A.lastAt<5000)))return; // never speak the same reply twice
+ A.lastId=id;A.lastKey=t;A.lastAt=now;
+ let body=t;if(body.length>MAX_SPOKEN){body=body.slice(0,MAX_SPOKEN);const i=Math.max(body.lastIndexOf('।'),body.lastIndexOf('.'));if(i>MAX_SPOKEN/2)body=body.slice(0,i+1);note('উত্তর অনেক বড় — প্রথম অংশ বলছি')}
+ A.q.push({epoch:A.epoch,id,chunks:chunks(body),text:t});pump()}
+function stop(){A.epoch++;A.q.length=0;if(A.cancel)A.cancel();try{A.el.pause()}catch{}A.cur=null}
+async function unlock(){if(A.unlocked)return true;
+ try{A.el.muted=true;A.el.src=A.sil||(A.sil=silentWav());await A.el.play();A.el.pause()}catch{A.el.muted=A.muted;return false}
+ A.el.muted=A.muted;A.unlocked=true;ui();if(A.blocked){A.blocked=false;if(A.lastText)speak(A.lastText,undefined,true)}return true}
+function replay(){if(!A.lastText)return;halt();unlock().then(()=>speak(A.lastText,undefined,true))}
+window.ARADHA={speak,stop,replay,unlock,_t:{clean,chunks,envelope,state:A}};
+
+/* ---------- controls ---------- */
+const sel=g('arv');for(const [v,l] of VOICES){const o=document.createElement('option');o.value=v;o.textContent=l;sel.append(o)}
+sel.value=VOICES.some(x=>x[0]===store.get('voice','Achernar'))?store.get('voice','Achernar'):'Achernar';sel.onchange=()=>store.set('voice',sel.value);
+g('arOn').onclick=()=>{A.on=!A.on;store.set('on',A.on?'1':'0');if(!A.on)halt();ui()};
+g('arMute').onclick=()=>{A.muted=!A.muted;store.set('muted',A.muted?'1':'0');A.el.muted=A.muted;ui()};
+g('arReplay').onclick=replay;
+g('arStop').onclick=()=>{g('loop').checked=false;halt()};
+g('arEnable').onclick=async()=>{const ok=await unlock();if(!ok)return note('অডিও চালু করা যায়নি — ব্রাউজারের সাইট সেটিংসে Sound Allow করুন');
+ note('ভয়েস চালু হয়েছে ✓');speak('ভয়েস চালু হয়েছে স্যার। আমি আরাধা, আপনার সেবায় প্রস্তুত।',undefined,true)};
+g('arTest').onclick=async()=>{await unlock();halt();speak(g('lang').value.startsWith('en')?'Hello Sir, I am Aradha. How may I help you today?':'জি স্যার, আমি আরাধা। আপনার কথা পরিষ্কার শুনতে পাচ্ছেন তো?',undefined,true)};
+g('spd').addEventListener('input',()=>{A.el.playbackRate=+g('spd').value||1});
+g('vol').addEventListener('input',()=>{A.el.volume=Math.min(1,Math.max(0,+g('vol').value))});
+const first=()=>{unlock().then(ok=>{if(ok)['click','touchend','keydown'].forEach(ev=>removeEventListener(ev,first,true))})};
+['click','touchend','keydown'].forEach(ev=>addEventListener(ev,first,true));
+new MutationObserver(()=>{g('arCap').textContent=g('state').textContent}).observe(g('state'),{childList:true,characterData:true,subtree:true});
+new MutationObserver(()=>{g('ar').dataset.s=g('core').dataset.s}).observe(g('core'),{attributes:true,attributeFilter:['data-s']});
+ui();
+
+/* ---------- waveform (real loudness of the generated audio while speaking) ---------- */
+const cv=g('arw'),cx=cv.getContext&&cv.getContext('2d');let ph=0,W=0,H=0;
+function fit(){const d=Math.min(window.devicePixelRatio||1,2);W=cv.clientWidth*d;H=cv.clientHeight*d;if(cv.width!==W)cv.width=W;if(cv.height!==H)cv.height=H}
+function draw(){requestAnimationFrame(draw);if(!cx||document.hidden)return;fit();ph+=.12;const s=g('core').dataset.s,lite=document.body.classList.contains('lite');
+ let lvl=.04;if(s==='speak'&&A.cur&&A.cur.env.length)lvl=.08+.92*(A.cur.env[Math.min(A.cur.env.length-1,Math.floor(A.el.currentTime/.04))]||0);else if(s==='speak')lvl=.4;else if(s==='listen')lvl=.3+.2*Math.sin(ph*.8);else if(s==='think')lvl=.14;
+ cx.clearRect(0,0,W,H);const n=40,gap=W/n,bw=gap*.55,gr=cx.createLinearGradient(0,0,W,0);gr.addColorStop(0,'#1677ff');gr.addColorStop(.5,'#35e6ff');gr.addColorStop(1,'#1677ff');cx.fillStyle=gr;
+ for(let i=0;i<n;i++){const edge=1-Math.abs(i-n/2)/(n/2)*.55,v=lite?lvl:lvl*(.35+.65*Math.abs(Math.sin(ph+i*.55)));const h=Math.max(3,v*H*edge);cx.beginPath();(cx.roundRect?cx.roundRect(i*gap+(gap-bw)/2,(H-h)/2,bw,h,bw/2):cx.rect(i*gap+(gap-bw)/2,(H-h)/2,bw,h));cx.fill()}}
+requestAnimationFrame(draw);
+})();
 </script>
 <script type="module">
 const g=id=>document.getElementById(id),V='https://cdn.jsdelivr.net/npm/@mediapipe/tasks-vision@0.10.14';
