@@ -63,7 +63,7 @@ html.light .stage input,html.light .stage select,html.light .stage button{backgr
 </section>
 <div class="left" style="display:grid;gap:12px;align-content:start">
 <section id="dash"><h2>ড্যাশবোর্ড</h2><div class="cards"><button data-go="mic">🎤 কথা বলুন</button><button data-go="text">💬 চ্যাট</button><button data-go="note">🧠 স্মৃতি</button><button data-go="cam">✋ ইশারা</button></div><h2 style="margin-top:12px">সাম্প্রতিক কথোপকথন</h2><div id="recent">এখনো কিছু নেই</div><h2 style="margin-top:12px">নোটিফিকেশন</h2><div id="notes">নতুন কিছু নেই</div></section>
-<section><h2>সিস্টেম স্ট্যাটাস</h2><dl><dt>অ্যাকাউন্ট</dt><dd id="who">সংযোগ হচ্ছে…</dd><dt>স্মৃতি</dt><dd id="count">0টি</dd><dt>ইন্টারনেট সার্চ</dt><dd>প্রয়োজনে ব্যবহার হবে</dd><dt>PC / Android এজেন্ট</dt><dd>এখনো যুক্ত হয়নি</dd></dl>
+<section><h2>সিস্টেম স্ট্যাটাস</h2><dl><dt>অ্যাকাউন্ট</dt><dd id="who">সংযোগ হচ্ছে…</dd><dt>স্মৃতি</dt><dd id="count">0টি</dd><dt>ইন্টারনেট সার্চ</dt><dd>সীমিত কোটা; না পেলে সার্চ ছাড়া উত্তর</dd><dt>PC / Android এজেন্ট</dt><dd>এখনো যুক্ত হয়নি</dd></dl>
 <div class="row"><button id="diag">সিস্টেম পরীক্ষা</button></div><pre id="dg"></pre></section>
 <section><h2>System metrics</h2><dl><dt>FPS</dt><dd id="fps">–</dd><dt>Battery</dt><dd id="bat">পাওয়া যায়নি</dd><dt>Ping (আনুমানিক)</dt><dd id="rtt">পাওয়া যায়নি</dd><dt>Uptime</dt><dd id="up">00:00</dd><dt>Gesture</dt><dd id="gest">বন্ধ</dd></dl></section>
 <section><h2>লগইন</h2><input type="email" id="em" placeholder="ইমেইল" autocomplete="username"><input type="password" id="pw" placeholder="পাসওয়ার্ড" autocomplete="current-password"><div class="row"><button id="in">লগইন</button><button id="out">লগআউট</button></div><div class="row"><button id="reg">নতুন অ্যাকাউন্ট</button><button id="forgot">পাসওয়ার্ড ভুলে গেছি</button></div>
@@ -73,7 +73,7 @@ html.light .stage input,html.light .stage select,html.light .stage button{backgr
 <div class="right" style="display:grid;gap:12px;align-content:start">
 <section><h2>কথোপকথন</h2><div id="log" aria-live="polite"></div><input id="text" placeholder="এখানে লিখুন"><div class="row"><button id="send">পাঠান</button><button id="clear">ইতিহাস মুছুন</button></div></section>
 <section id="filebox"><h2>আমার ফাইল</h2><input type="file" id="file" accept=".pdf,.txt,.docx,.png,.jpg,.jpeg,.webp"><p id="fm" role="status">সর্বোচ্চ ৫ MB। লগইন লাগবে।</p><div id="files"></div></section>
-<section id="admin" hidden><h2>অ্যাডমিন প্যানেল</h2><dl id="stats"></dl></section>
+<section id="admin" hidden><h2>অ্যাডমিন প্যানেল</h2><dl id="stats"></dl><div class="row"><button id="hbtn">প্রোভাইডার পরীক্ষা (Gemini / OpenAI)</button><button id="fbtn">ফলব্যাক পরীক্ষা (Gemini → OpenAI)</button></div><pre id="hout" style="white-space:pre-wrap;font-size:13px"></pre></section>
 <section><h2>স্মৃতি</h2><input id="note" maxlength="500" placeholder="যা মনে রাখতে হবে"><input id="find" placeholder="স্মৃতি খুঁজুন"><div class="row"><button id="save">সেভ করুন</button></div><div id="mem"></div></section>
 </div>
 </main>
@@ -188,7 +188,7 @@ document.addEventListener('visibilitychange',()=>{if(document.hidden)off()});
 (function(){const g=id=>document.getElementById(id),c=g('sky'),x=c.getContext('2d'),S=Array.from({length:90},()=>[Math.random(),Math.random(),Math.random()*1.8+.4]);
 let n=0,last=0;const t0=Date.now();
 function size(){c.width=innerWidth;c.height=innerHeight}size();addEventListener('resize',size);
-function draw(now){requestAnimationFrame(draw);n++;if(!g('lite').checked){x.clearRect(0,0,c.width,c.height);x.fillStyle='#6fd8ff';for(const s of S){s[1]=(s[1]+s[2]*.00012)%1;x.globalAlpha=s[2]/2.5;x.fillRect(s[0]*c.width,s[1]*c.height,s[2],s[2])}}
+function draw(now){requestAnimationFrame(draw);n++;if(document.hidden)return;if(x&&!g('lite').checked){x.clearRect(0,0,c.width,c.height);x.fillStyle='#6fd8ff';for(const s of S){s[1]=(s[1]+s[2]*.00012)%1;x.globalAlpha=s[2]/2.5;x.fillRect(s[0]*c.width,s[1]*c.height,s[2],s[2])}}
 if(now-last>1000){g('fps').textContent=Math.round(n*1000/(now-last));n=0;last=now;
 const u=Math.floor((Date.now()-t0)/1000);g('up').textContent=String(u/60|0).padStart(2,'0')+':'+String(u%60).padStart(2,'0');
 if(navigator.connection?.rtt!=null)g('rtt').textContent=navigator.connection.rtt+' ms';
@@ -237,5 +237,23 @@ async function admin(){const r=me?await sb.rpc('admin_stats'):{error:1};g('admin
 const L={registered:'রেজিস্টার্ড',guests:'অতিথি',active_24h:'২৪ ঘণ্টায় সক্রিয়',messages:'মোট বার্তা',requests_today:'আজকের অনুরোধ'};
 g('stats').replaceChildren(...Object.entries(L).flatMap(([k,v])=>{const a=document.createElement('dt'),b=document.createElement('dd');a.textContent=v;b.textContent=r.data[k];return[a,b]}))}
 sb.auth.onAuthStateChange((e,s)=>{const id=s?.user&&!s.user.is_anonymous?s.user.id:null;if(id===me)return;me=id;setTimeout(()=>{list();admin()},0)});})();
+</script>
+<script>
+(function(){if(!sb)return;const g=id=>document.getElementById(id),yn=v=>v?'✅':'❌';
+g('hbtn').onclick=async()=>{const o=g('hout');o.textContent='পরীক্ষা চলছে…';g('hbtn').disabled=true;
+const [h,s]=await Promise.all([sb.functions.invoke('aradha-chat',{body:{health:true}}),sb.rpc('admin_stats')]);g('hbtn').disabled=false;
+if(h.error||!h.data||h.data.error)return o.textContent='পরীক্ষা হয়নি: '+(h.data?.error||h.error?.message||'অজানা');
+const d=h.data,pv=(n,r)=>r?n+': '+yn(r.ok)+' '+r.model+' · '+r.ms+'ms'+(r.ok?'':' · কারণ: '+r.kind):n+': key নেই';
+const L=['Secrets → Gemini '+yn(d.secrets.gemini)+' · OpenAI '+yn(d.secrets.openai)+' · OWNER_EMAIL '+yn(d.secrets.owner)+' · বিকল্প সার্চ '+yn(d.secrets.tavily),pv('Gemini',d.gemini),pv('OpenAI',d.openai),'Google Search ব্লক: '+(d.search_blocked?'⚠️ হ্যাঁ (কোটা/অনুমতি)':'না')];
+if(s.data?.ai_24h?.['gemini:search_blocked'])L.push('⚠️ গত ২৪ ঘণ্টায় Google Search '+s.data.ai_24h['gemini:search_blocked']+' বার ব্লক হয়েছে (ফ্রি কোটা/অনুমতি)। সার্চ সীমিত — বিকল্প সার্চ বা billing দেখুন।');if(s.data?.ai_24h)L.push('২৪ ঘণ্টা: '+(Object.entries(s.data.ai_24h).map(([k,v])=>k+'='+v).join(', ')||'কোনো ডেটা নেই'));
+o.textContent=L.join('\n')};})();
+</script>
+<script>
+(function(){if(!sb)return;const g=id=>document.getElementById(id);
+g('fbtn').onclick=async()=>{const o=g('hout');o.textContent='ফলব্যাক পরীক্ষা চলছে…';g('fbtn').disabled=true;
+const h=await sb.functions.invoke('aradha-chat',{body:{health:true,fallback:true}});g('fbtn').disabled=false;
+const d=h.data?.fallback_test;if(!d)return o.textContent='পরীক্ষা হয়নি: '+(h.data?.error||h.error?.message||'অজানা');
+const f=x=>x?(x.ok?'✅':'❌')+' '+x.model+' · '+x.ms+'ms'+(x.ok?'':' · '+x.kind):'চেষ্টা হয়নি';
+o.textContent='Gemini (ইচ্ছাকৃত ভুল মডেল): '+f(d.gemini)+'\nOpenAI (আসল কল): '+f(d.openai)+'\nফলাফল: '+(d.openai?.ok?'✅ ফলব্যাক কাজ করেছে':'❌ ফলব্যাক কাজ করেনি')+'\n('+d.note+')'};})();
 </script>
 </body></html>
